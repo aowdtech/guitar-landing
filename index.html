@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYLVAN — Handcrafted Acoustic Guitars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+    ============================================================ */
+    :root {
+      --bg:          #060504;
+      --bg-2:        #0a0907;
+      --cream:       #f0e8d5;
+      --cream-dim:   #b0a890;
+      --gold:        #c9a84c;
+      --gold-bright: #e8cb78;
+      --gold-dim:    #7a6530;
+      --text:        #d4c9b0;
+      --text-dim:    #6b6154;
+      --border:      rgba(201,168,76,.15);
+      --border-sub:  rgba(255,255,255,.06);
+      --ff-display:  'Cormorant Garamond', Georgia, serif;
+      --ff-body:     'Inter', system-ui, sans-serif;
+    }
+
+    /* ============================================================
+       BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    a { text-decoration: none; }
+
+    /* ============================================================
+       LOADER
+    ============================================================ */
+    #loader {
+      position: fixed; inset: 0; background: var(--bg);
+      z-index: 9999; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 28px;
+    }
+    .loader-brand {
+      font-family: var(--ff-display); font-size: 52px;
+      letter-spacing: .45em; text-transform: uppercase;
+      color: var(--cream); opacity: 0;
+    }
+    .loader-track {
+      width: 180px; height: 1px; background: rgba(255,255,255,.08);
+    }
+    .loader-fill {
+      height: 100%; width: 0%; background: var(--gold);
+      transition: width .06s linear;
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR
+    ============================================================ */
+    #cursor { position: fixed; pointer-events: none; z-index: 9000; }
+    .c-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(240,232,213,.4);
+      border-radius: 50%; position: absolute;
+      transform: translate(-50%,-50%);
+      transition: width .35s, height .35s, border-color .35s;
+    }
+    .c-dot {
+      width: 5px; height: 5px; background: var(--cream);
+      border-radius: 50%; position: absolute;
+      transform: translate(-50%,-50%);
+    }
+    body.hovered .c-ring { width: 56px; height: 56px; border-color: var(--gold); }
+
+    /* ============================================================
+       NAV
+    ============================================================ */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 56px;
+      transition: background .6s ease, padding .4s ease, border .4s ease;
+    }
+    .nav.scrolled {
+      background: rgba(6,5,4,.88);
+      backdrop-filter: blur(24px) saturate(1.2);
+      padding: 18px 56px;
+      border-bottom: 1px solid var(--border-sub);
+    }
+    .nav-logo {
+      font-family: var(--ff-display); font-size: 20px;
+      font-weight: 400; letter-spacing: .35em;
+      text-transform: uppercase; color: var(--cream);
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a {
+      font-size: 11px; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--cream-dim);
+      transition: color .3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      font-size: 11px; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--bg);
+      background: var(--gold); padding: 10px 26px;
+      transition: background .3s, transform .2s;
+    }
+    .nav-cta:hover { background: var(--gold-bright); transform: translateY(-1px); }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    .hero {
+      position: relative; height: 100vh; min-height: 680px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; background: var(--bg);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover; background-position: center 25%;
+      opacity: .32; transform: scale(1.08);
+    }
+    .hero-vignette {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 75% 80% at 50% 38%, transparent 35%, #060504 100%),
+        linear-gradient(to bottom, rgba(6,5,4,.5) 0%, transparent 25%, transparent 65%, #060504 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2; text-align: center;
+    }
+    .hero-eyebrow {
+      font-size: 11px; letter-spacing: .42em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 28px; opacity: 0; transform: translateY(16px);
+    }
+    .hero-title {
+      font-family: var(--ff-display);
+      font-size: clamp(80px, 16vw, 200px);
+      font-weight: 300; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--cream);
+      line-height: .88; opacity: 0; transform: translateY(48px);
+    }
+    .hero-subtitle {
+      font-family: var(--ff-display);
+      font-size: clamp(18px, 2.8vw, 32px);
+      font-weight: 300; font-style: italic;
+      color: var(--cream-dim); margin-top: 22px;
+      letter-spacing: .04em; opacity: 0; transform: translateY(20px);
+    }
+    .hero-stats {
+      display: flex; gap: 56px; justify-content: center;
+      margin-top: 64px; opacity: 0;
+    }
+    .stat-num {
+      display: block; font-family: var(--ff-display);
+      font-size: 38px; font-weight: 300; color: var(--gold);
+    }
+    .stat-label {
+      font-size: 10px; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--text-dim); margin-top: 4px;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 40px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      opacity: 0;
+    }
+    .scroll-line {
+      width: 1px; height: 56px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: pulse-line 2.2s ease-in-out infinite;
+    }
+    .scroll-txt {
+      font-size: 9px; letter-spacing: .35em;
+      text-transform: uppercase; color: var(--text-dim);
+    }
+    @keyframes pulse-line {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: .25; transform: scaleY(.4); }
+    }
+
+    /* ============================================================
+       MANIFESTO
+    ============================================================ */
+    .manifesto {
+      padding: 180px 56px 140px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .manifesto-text {
+      font-family: var(--ff-display);
+      font-size: clamp(34px, 5.5vw, 72px);
+      font-weight: 300; line-height: 1.28; color: var(--cream);
+    }
+    .manifesto-text .w {
+      display: inline-block;
+      opacity: .12; transition: opacity .4s ease;
+    }
+    .manifesto-text .w.lit { opacity: 1; }
+    .manifesto-attr {
+      margin-top: 52px; font-size: 12px;
+      letter-spacing: .25em; text-transform: uppercase;
+      color: var(--gold); opacity: 0; transform: translateY(12px);
+    }
+
+    /* ============================================================
+       PRODUCT — 2-column sticky
+    ============================================================ */
+    .product-wrap {
+      display: grid; grid-template-columns: 1fr 1fr;
+      position: relative;
+    }
+    .product-sticky {
+      position: sticky; top: 0; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-2); overflow: hidden;
+    }
+    .product-glow {
+      position: absolute; width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(201,168,76,.18) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+      left: 50%; top: 50%; transform: translate(-50%,-50%);
+    }
+    .product-img {
+      width: 72%; height: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 40px 100px rgba(0,0,0,.9));
+      position: relative; z-index: 2;
+    }
+    .product-info {
+      border-left: 1px solid var(--border-sub);
+      padding-bottom: 120px;
+    }
+    .p-block {
+      padding: 88px 72px;
+      border-bottom: 1px solid var(--border-sub);
+      opacity: 0; transform: translateY(28px);
+    }
+    .p-block:first-child { padding-top: 100px; }
+    .p-tag {
+      font-size: 10px; letter-spacing: .38em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 16px;
+    }
+    .p-model {
+      font-family: var(--ff-display);
+      font-size: clamp(44px, 5.5vw, 80px);
+      font-weight: 300; color: var(--cream); line-height: .95;
+    }
+    .p-series {
+      font-family: var(--ff-display); font-size: 20px;
+      font-style: italic; color: var(--cream-dim); margin-top: 10px;
+    }
+    .p-desc {
+      font-size: 14px; line-height: 1.85;
+      color: var(--text-dim); margin-top: 24px;
+    }
+    .specs-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    }
+    .spec-label {
+      font-size: 10px; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--text-dim); margin-bottom: 5px;
+    }
+    .spec-val {
+      font-family: var(--ff-display); font-size: 17px; color: var(--cream);
+    }
+    .s-bars { display: flex; flex-direction: column; gap: 14px; }
+    .s-row { display: flex; align-items: center; gap: 16px; }
+    .s-lbl {
+      font-size: 10px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--text-dim); width: 76px;
+    }
+    .s-track {
+      flex: 1; height: 1px; background: rgba(255,255,255,.1);
+    }
+    .s-fill {
+      height: 100%; width: 0; background: linear-gradient(to right, var(--gold-dim), var(--gold));
+      transition: width 1.4s cubic-bezier(.16,1,.3,1) .2s;
+    }
+    .p-price {
+      font-family: var(--ff-display); font-size: 52px;
+      font-weight: 300; color: var(--cream);
+    }
+    .p-price-sub {
+      font-size: 11px; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--text-dim); margin-top: 4px;
+    }
+    .btn {
+      display: inline-block; margin-top: 32px;
+      padding: 15px 44px; font-size: 11px;
+      letter-spacing: .2em; text-transform: uppercase;
+      font-weight: 400; transition: all .3s;
+    }
+    .btn-gold {
+      background: var(--gold); color: var(--bg);
+    }
+    .btn-gold:hover { background: var(--gold-bright); transform: translateY(-2px); }
+    .btn-outline {
+      border: 1px solid var(--border); color: var(--gold);
+      margin-top: 12px; margin-left: 0;
+    }
+    .btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,.06); }
+
+    /* ============================================================
+       CRAFT
+    ============================================================ */
+    .craft { background: var(--bg-2); }
+    .section-head {
+      text-align: center; padding: 120px 56px 80px;
+    }
+    .eyebrow {
+      font-size: 11px; letter-spacing: .42em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 16px;
+    }
+    .sec-title {
+      font-family: var(--ff-display);
+      font-size: clamp(40px, 6.5vw, 88px);
+      font-weight: 300; color: var(--cream); line-height: 1.05;
+    }
+    .sec-title em { font-style: italic; color: var(--gold); }
+    .divider {
+      width: 56px; height: 1px; background: var(--gold);
+      margin: 40px auto 0;
+    }
+    .craft-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1px; background: var(--border-sub);
+    }
+    .craft-card {
+      background: var(--bg-2); padding: 72px 48px;
+      opacity: 0; transform: translateY(44px);
+    }
+    .craft-n {
+      font-family: var(--ff-display); font-size: 100px;
+      font-weight: 300; color: rgba(201,168,76,.1); line-height: 1;
+      margin-bottom: 28px;
+    }
+    .craft-img {
+      width: 100%; height: 220px; overflow: hidden; margin-bottom: 28px;
+    }
+    .craft-img img { transition: transform .9s ease; }
+    .craft-card:hover .craft-img img { transform: scale(1.06); }
+    .craft-h {
+      font-family: var(--ff-display); font-size: 26px;
+      font-weight: 400; color: var(--cream); margin-bottom: 14px;
+    }
+    .craft-p {
+      font-size: 13px; line-height: 1.85; color: var(--text-dim);
+    }
+    .hours-band {
+      text-align: center; padding: 100px 56px;
+      border-top: 1px solid var(--border-sub);
+    }
+    .hours-num {
+      font-family: var(--ff-display);
+      font-size: clamp(90px, 18vw, 220px);
+      font-weight: 300; color: var(--gold); line-height: 1;
+      opacity: 0;
+    }
+    .hours-sub {
+      font-size: 12px; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--text-dim); margin-top: 20px;
+    }
+
+    /* ============================================================
+       TONEWOODS
+    ============================================================ */
+    .tonewoods { padding: 160px 56px; background: var(--bg); }
+    .woods-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 2px; max-width: 1280px; margin: 80px auto 0;
+    }
+    .wood-card {
+      position: relative; height: 520px; overflow: hidden; cursor: pointer;
+      opacity: 0; transform: translateY(32px);
+    }
+    .wood-img {
+      position: absolute; inset: 0;
+      transition: transform .85s cubic-bezier(.25,.46,.45,.94);
+    }
+    .wood-card:hover .wood-img { transform: scale(1.07); }
+    .wood-dark {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(6,5,4,.96) 0%, rgba(6,5,4,.45) 55%, rgba(6,5,4,.12) 100%);
+    }
+    .wood-info {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 40px;
+    }
+    .wood-role {
+      font-size: 10px; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
+    }
+    .wood-name {
+      font-family: var(--ff-display); font-size: 26px;
+      font-weight: 400; color: var(--cream); margin-bottom: 8px;
+    }
+    .wood-origin {
+      font-family: var(--ff-display); font-size: 14px;
+      font-style: italic; color: var(--cream-dim); margin-bottom: 14px;
+    }
+    .wood-desc {
+      font-size: 13px; line-height: 1.75; color: var(--text-dim);
+      max-height: 0; overflow: hidden;
+      transition: max-height .55s cubic-bezier(.25,.46,.45,.94);
+    }
+    .wood-card:hover .wood-desc { max-height: 120px; }
+
+    /* ============================================================
+       WAVEFORM SECTION
+    ============================================================ */
+    .wave-section {
+      padding: 130px 56px; background: var(--bg-2);
+      text-align: center; overflow: hidden;
+    }
+    .waveform {
+      display: flex; align-items: center; justify-content: center;
+      gap: 3px; margin: 64px 0; height: 130px;
+    }
+    .wb {
+      width: 3px; border-radius: 3px; background: var(--gold); opacity: .55;
+      animation: wv var(--d, 1.2s) ease-in-out infinite alternate;
+      animation-delay: var(--dl, 0s);
+    }
+    @keyframes wv {
+      from { transform: scaleY(.08); opacity: .15; }
+      to   { transform: scaleY(1);   opacity: .75; }
+    }
+
+    /* ============================================================
+       GALLERY
+    ============================================================ */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 420px 360px;
+      gap: 2px;
+    }
+    .g-item {
+      position: relative; overflow: hidden; opacity: 0;
+    }
+    .g-item:nth-child(1) { grid-column: span 2; }
+    .g-item:nth-child(5) { grid-column: span 2; }
+    .g-img {
+      position: absolute; inset: 0;
+      transition: transform .9s cubic-bezier(.25,.46,.45,.94);
+    }
+    .g-item:hover .g-img { transform: scale(1.05); }
+    .g-overlay {
+      position: absolute; inset: 0; background: rgba(6,5,4,0);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .5s;
+    }
+    .g-item:hover .g-overlay { background: rgba(6,5,4,.38); }
+    .g-cap {
+      font-family: var(--ff-display); font-size: 18px;
+      color: var(--cream); letter-spacing: .08em;
+      opacity: 0; transform: translateY(8px);
+      transition: all .4s ease .05s;
+    }
+    .g-item:hover .g-cap { opacity: 1; transform: translateY(0); }
+
+    /* ============================================================
+       CTA
+    ============================================================ */
+    .cta-section {
+      position: relative; padding: 180px 56px;
+      text-align: center; background: var(--bg); overflow: hidden;
+    }
+    .cta-ghost {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-family: var(--ff-display);
+      font-size: clamp(80px, 22vw, 310px);
+      font-weight: 300; color: rgba(201,168,76,.038);
+      white-space: nowrap; pointer-events: none;
+      letter-spacing: .22em; text-transform: uppercase;
+      will-change: transform;
+    }
+    .cta-inner { position: relative; z-index: 2; }
+    .cta-title {
+      font-family: var(--ff-display);
+      font-size: clamp(44px, 8vw, 108px);
+      font-weight: 300; color: var(--cream); line-height: 1.05;
+    }
+    .cta-title em { font-style: italic; color: var(--gold); }
+    .cta-sub {
+      font-size: 15px; line-height: 1.85; color: var(--text-dim);
+      max-width: 540px; margin: 28px auto 52px;
+    }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; }
+    .cta-note {
+      margin-top: 52px; font-size: 11px;
+      letter-spacing: .1em; color: var(--text-dim);
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer {
+      padding: 60px 56px;
+      border-top: 1px solid var(--border-sub);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: var(--ff-display); font-size: 17px;
+      letter-spacing: .35em; text-transform: uppercase; color: var(--cream);
+    }
+    .footer-links { display: flex; gap: 32px; }
+    .footer-links a {
+      font-size: 11px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--text-dim);
+      transition: color .3s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-copy { font-size: 11px; color: var(--text-dim); letter-spacing: .05em; }
+  </style>
+</head>
+<body>
+
+<!-- ── LOADER ───────────────────────────────── -->
+<div id="loader">
+  <div class="loader-brand" id="loaderBrand">SYLVAN</div>
+  <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
+</div>
+
+<!-- ── CURSOR ───────────────────────────────── -->
+<div id="cursor">
+  <div class="c-ring" id="cRing"></div>
+  <div class="c-dot"  id="cDot"></div>
+</div>
+
+<!-- ── NAV ──────────────────────────────────── -->
+<nav class="nav" id="nav">
+  <div class="nav-logo">SYL<span>V</span>AN</div>
+  <ul class="nav-links">
+    <li><a href="#product">Instruments</a></li>
+    <li><a href="#craft">Craftsmanship</a></li>
+    <li><a href="#tonewoods">Materials</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Commission</a>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────── -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-vignette"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="hEye">Est. 2009 · Handcrafted in Northern Thailand</p>
+    <h1 class="hero-title"  id="hTitle">SYLVAN</h1>
+    <p class="hero-subtitle" id="hSub">Where Forest Meets Music</p>
+
+    <div class="hero-stats" id="hStats">
+      <div>
+        <span class="stat-num">200+</span>
+        <span class="stat-label">Hours Per Guitar</span>
+      </div>
+      <div>
+        <span class="stat-num">1</span>
+        <span class="stat-label">Luthier Per Build</span>
+      </div>
+      <div>
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Years of Sound</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll" id="hScroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-txt">Scroll</span>
+  </div>
+</section>
+
+<!-- ── MANIFESTO ────────────────────────────── -->
+<section class="manifesto" id="manifesto">
+  <p class="manifesto-text" id="mText">
+    We don't manufacture guitars. We listen to the wood until it tells us what it wants to become. Every grain, every knot, every breath of the forest — preserved and amplified into pure, living sound.
+  </p>
+  <p class="manifesto-attr" id="mAttr">— SYLVAN Philosophy</p>
+</section>
+
+<!-- ── PRODUCT ──────────────────────────────── -->
+<section class="product-wrap" id="product">
+
+  <!-- sticky image -->
+  <div class="product-sticky">
+    <div class="product-glow" id="pGlow"></div>
+    <img
+      class="product-img" id="pImg"
+      src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=80"
+      alt="Sylvan Redwood No.7"
+    >
+  </div>
+
+  <!-- scrolling info -->
+  <div class="product-info">
+
+    <!-- identity -->
+    <div class="p-block" data-pb>
+      <p class="p-tag">Signature Model · 2024</p>
+      <h2 class="p-model">Redwood<br>No.7</h2>
+      <p class="p-series">The Forest Series</p>
+      <p class="p-desc">
+        Born from a single ancient Engelmann Spruce — harvested responsibly from a windfall in British Columbia.
+        No two Redwood No.7s are identical. Yours never will be either.
+      </p>
+    </div>
+
+    <!-- specs -->
+    <div class="p-block" data-pb>
+      <p class="p-tag">Specifications</p>
+      <div class="specs-grid">
+        <div><p class="spec-label">Top</p><p class="spec-val">Engelmann Spruce</p></div>
+        <div><p class="spec-label">Back & Sides</p><p class="spec-val">Honduran Mahogany</p></div>
+        <div><p class="spec-label">Neck</p><p class="spec-val">Quartersawn Maple</p></div>
+        <div><p class="spec-label">Fretboard</p><p class="spec-val">African Ebony</p></div>
+        <div><p class="spec-label">Scale Length</p><p class="spec-val">650 mm</p></div>
+        <div><p class="spec-label">Finish</p><p class="spec-val">Hand-Rubbed Oil</p></div>
+      </div>
+    </div>
+
+    <!-- sound character -->
+    <div class="p-block" data-pb data-sound>
+      <p class="p-tag">Sound Character</p>
+      <div class="s-bars">
+        <div class="s-row">
+          <span class="s-lbl">Warmth</span>
+          <div class="s-track"><div class="s-fill" data-w="88%"></div></div>
+        </div>
+        <div class="s-row">
+          <span class="s-lbl">Clarity</span>
+          <div class="s-track"><div class="s-fill" data-w="93%"></div></div>
+        </div>
+        <div class="s-row">
+          <span class="s-lbl">Sustain</span>
+          <div class="s-track"><div class="s-fill" data-w="76%"></div></div>
+        </div>
+        <div class="s-row">
+          <span class="s-lbl">Projection</span>
+          <div class="s-track"><div class="s-fill" data-w="81%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- price + CTA -->
+    <div class="p-block" data-pb>
+      <p class="p-tag">Commission Price</p>
+      <p class="p-price">฿185,000</p>
+      <p class="p-price-sub">~$5,200 USD · Lead time 8–12 months</p>
+      <a href="#cta" class="btn btn-gold">Begin Commission</a><br>
+      <a href="#" class="btn btn-outline">Download Specs PDF</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CRAFT ─────────────────────────────────── -->
+<section class="craft" id="craft">
+  <div class="section-head">
+    <p class="eyebrow">The Making</p>
+    <h2 class="sec-title">200 Hours of <em>Silence</em></h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="craft-grid">
+    <div class="craft-card">
+      <div class="craft-n">01</div>
+      <div class="craft-img">
+        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=80" alt="Listening to wood">
+      </div>
+      <h3 class="craft-h">Listening to Wood</h3>
+      <p class="craft-p">Before a single cut is made, the luthier studies each plank for weeks. Tap tones, grain density, moisture content. The wood chooses the guitar it will become.</p>
+    </div>
+
+    <div class="craft-card">
+      <div class="craft-n">02</div>
+      <div class="craft-img">
+        <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=600&q=80" alt="Shaping by hand">
+      </div>
+      <h3 class="craft-h">Shaping by Hand</h3>
+      <p class="craft-p">No CNC. No templates beyond the master form. Each curve is planed, scraped, and sanded by hand — a dialogue between maker and material that cannot be automated.</p>
+    </div>
+
+    <div class="craft-card">
+      <div class="craft-n">03</div>
+      <div class="craft-img">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80" alt="The voice within">
+      </div>
+      <h3 class="craft-h">The Voice Within</h3>
+      <p class="craft-p">Final setup and voicing takes two to three weeks alone. The luthier plays the guitar daily until it opens — until the wood begins to sing entirely on its own.</p>
+    </div>
+  </div>
+
+  <div class="hours-band">
+    <div class="hours-num" id="hoursNum">0</div>
+    <p class="hours-sub">Hours of Devoted Craft · Per Instrument</p>
+  </div>
+</section>
+
+<!-- ── TONEWOODS ─────────────────────────────── -->
+<section class="tonewoods" id="tonewoods">
+  <div class="section-head" style="padding:0 0 0 0">
+    <p class="eyebrow">Materials</p>
+    <h2 class="sec-title">Voices from <em>Ancient Forests</em></h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="woods-grid">
+    <div class="wood-card">
+      <div class="wood-img"><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80" alt="Spruce forest"></div>
+      <div class="wood-dark"></div>
+      <div class="wood-info">
+        <p class="wood-role">Soundboard · Top</p>
+        <h3 class="wood-name">Engelmann Spruce</h3>
+        <p class="wood-origin">British Columbia, Canada</p>
+        <p class="wood-desc">The voice of the guitar. Lighter and more responsive than Sitka, Engelmann Spruce rewards a gentle touch with extraordinary warmth and complexity.</p>
+      </div>
+    </div>
+
+    <div class="wood-card">
+      <div class="wood-img"><img src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80" alt="Mahogany forest"></div>
+      <div class="wood-dark"></div>
+      <div class="wood-info">
+        <p class="wood-role">Back & Sides</p>
+        <h3 class="wood-name">Honduran Mahogany</h3>
+        <p class="wood-origin">Central America</p>
+        <p class="wood-desc">Rich, mid-forward tone with warmth that blooms over time. Sustainably sourced from certified forests, cut in cooperation with indigenous communities.</p>
+      </div>
+    </div>
+
+    <div class="wood-card">
+      <div class="wood-img"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80" alt="Ebony forest"></div>
+      <div class="wood-dark"></div>
+      <div class="wood-info">
+        <p class="wood-role">Fretboard</p>
+        <h3 class="wood-name">African Ebony</h3>
+        <p class="wood-origin">Gabon, West Africa</p>
+        <p class="wood-desc">Exceptionally dense, smooth under the fingertips. Ebony adds articulation and snap to every note — and it only becomes more beautiful with age.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WAVEFORM ──────────────────────────────── -->
+<section class="wave-section">
+  <p class="eyebrow">The Frequency</p>
+  <h2 class="sec-title" style="margin-bottom:0">Every Note, <em>Alive</em></h2>
+  <div class="waveform" id="waveform"></div>
+  <p style="font-size:14px;color:var(--text-dim);max-width:500px;margin:0 auto;line-height:1.85">
+    A SYLVAN guitar is tuned and voiced by ear — calibrated not to a machine, but to the natural resonance of the wood itself. The result is sound that feels deeply personal, because it is.
+  </p>
+</section>
+
+<!-- ── GALLERY ───────────────────────────────── -->
+<section class="gallery" id="gallery">
+  <div class="g-item">
+    <div class="g-img"><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80" alt="In Performance"></div>
+    <div class="g-overlay"><span class="g-cap">In Performance</span></div>
+  </div>
+  <div class="g-item">
+    <div class="g-img"><img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=600&q=80" alt="Ebony Fretboard"></div>
+    <div class="g-overlay"><span class="g-cap">Ebony Fretboard</span></div>
+  </div>
+  <div class="g-item">
+    <div class="g-img"><img src="https://images.unsplash.com/photo-1510915228340-29c85a43dcfe?auto=format&fit=crop&w=600&q=80" alt="Rosette Detail"></div>
+    <div class="g-overlay"><span class="g-cap">Rosette Detail</span></div>
+  </div>
+  <div class="g-item">
+    <div class="g-img"><img src="https://images.unsplash.com/photo-1525201548942-d8732f6617a0?auto=format&fit=crop&w=600&q=80" alt="Hand-Rubbed Finish"></div>
+    <div class="g-overlay"><span class="g-cap">Hand-Rubbed Finish</span></div>
+  </div>
+  <div class="g-item">
+    <div class="g-img"><img src="https://images.unsplash.com/photo-1471478331149-c72f17e33c73?auto=format&fit=crop&w=1200&q=80" alt="The Workshop"></div>
+    <div class="g-overlay"><span class="g-cap">The Workshop</span></div>
+  </div>
+</section>
+
+<!-- ── CTA ──────────────────────────────────── -->
+<section class="cta-section" id="cta">
+  <div class="cta-ghost" id="ctaGhost">SYLVAN</div>
+  <div class="cta-inner">
+    <p class="eyebrow">Commission Yours</p>
+    <h2 class="cta-title">Your Guitar<br>is <em>Waiting</em></h2>
+    <p class="cta-sub">
+      Every instrument begins with a conversation. Tell us how you play, what you love,
+      what you dream of hearing — and we'll build the guitar that's been waiting to exist.
+    </p>
+    <div class="cta-btns">
+      <a href="mailto:hello@sylvanguitars.com" class="btn btn-gold">Start the Conversation</a>
+      <a href="#" class="btn btn-outline">View Portfolio</a>
+    </div>
+    <p class="cta-note">Current build queue: 8–12 months · Limited to 12 guitars per year</p>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-logo">SYLVAN</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">Process Journal</a>
+    <a href="#">Contact</a>
+  </div>
+  <p class="footer-copy">© 2024 Sylvan Guitars · Handcrafted in Chiang Mai, Thailand</p>
+</footer>
+
+<!-- ── GSAP ─────────────────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ─── LOADER ─────────────────────────────────── */
+const loaderEl   = document.getElementById('loader');
+const loaderFill = document.getElementById('loaderFill');
+const loaderBrand = document.getElementById('loaderBrand');
+
+// fade in brand text
+gsap.to(loaderBrand, { opacity: 1, duration: .8, ease: 'power2.out' });
+
+let prog = 0;
+const ticker = setInterval(() => {
+  prog += Math.random() * 14 + 4;
+  if (prog >= 100) { prog = 100; clearInterval(ticker); setTimeout(reveal, 300); }
+  loaderFill.style.width = prog + '%';
+}, 80);
+
+function reveal() {
+  gsap.to(loaderEl, {
+    yPercent: -100, duration: 1.1,
+    ease: 'power3.inOut',
+    onComplete: () => { loaderEl.style.display = 'none'; heroIn(); }
+  });
+}
+
+/* ─── CURSOR ─────────────────────────────────── */
+const cDot  = document.getElementById('cDot');
+const cRing = document.getElementById('cRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+;(function tick() {
+  rx += (mx - rx) * .11;
+  ry += (my - ry) * .11;
+  cDot.style.cssText  = `left:${mx}px;top:${my}px`;
+  cRing.style.cssText = `left:${rx}px;top:${ry}px`;
+  requestAnimationFrame(tick);
+})();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovered'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovered'));
+});
+
+/* ─── NAV ────────────────────────────────────── */
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', scrollY > 70);
+});
+
+/* ─── HERO ENTRANCE ──────────────────────────── */
+function heroIn() {
+  gsap.timeline()
+    .to('#hEye',   { opacity: 1, y: 0, duration: 1,   ease: 'power3.out' })
+    .to('#hTitle', { opacity: 1, y: 0, duration: 1.3, ease: 'power3.out' }, '-=.65')
+    .to('#hSub',   { opacity: 1, y: 0, duration: 1,   ease: 'power3.out' }, '-=.85')
+    .to('#hStats', { opacity: 1, duration: .9, ease: 'power2.out' },         '-=.6')
+    .to('#hScroll',{ opacity: 1, duration: .8 },                             '-=.4');
+}
+
+// hero parallax
+gsap.to('#heroBg', {
+  yPercent: 22, ease: 'none',
+  scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+});
+
+/* ─── MANIFESTO word reveal ──────────────────── */
+const mEl = document.getElementById('mText');
+mEl.innerHTML = mEl.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+const words = mEl.querySelectorAll('.w');
+
+ScrollTrigger.create({
+  trigger: '#manifesto', start: 'top 80%', end: 'bottom 25%',
+  onUpdate(self) {
+    const lit = Math.floor(self.progress * words.length * 1.6);
+    words.forEach((w, i) => w.classList.toggle('lit', i < lit));
+  }
+});
+gsap.to('#mAttr', {
+  opacity: 1, y: 0, duration: .8, ease: 'power2.out',
+  scrollTrigger: { trigger: '#mAttr', start: 'top 85%' }
+});
+
+/* ─── PRODUCT BLOCKS reveal ──────────────────── */
+document.querySelectorAll('[data-pb]').forEach(el => {
+  ScrollTrigger.create({
+    trigger: el, start: 'top 82%',
+    onEnter() {
+      gsap.to(el, { opacity: 1, y: 0, duration: .85, ease: 'power3.out' });
+      // sound bars
+      if (el.hasAttribute('data-sound')) {
+        el.querySelectorAll('.s-fill').forEach(f => {
+          f.style.width = f.dataset.w;
+        });
+      }
+    }
+  });
+});
+
+// guitar float
+gsap.to('#pImg', {
+  y: -14, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1
+});
+
+// glow follows mouse
+const pWrap = document.querySelector('.product-wrap');
+const pGlow = document.getElementById('pGlow');
+pWrap.addEventListener('mousemove', e => {
+  const r = pWrap.getBoundingClientRect();
+  gsap.to(pGlow, { left: e.clientX - r.left, top: e.clientY - r.top,
+    duration: .8, ease: 'power2.out' });
+});
+
+/* ─── CRAFT CARDS ────────────────────────────── */
+gsap.to('.craft-card', {
+  opacity: 1, y: 0, duration: 1, stagger: .2, ease: 'power3.out',
+  scrollTrigger: { trigger: '.craft-grid', start: 'top 72%' }
+});
+
+// hours counter
+let counted = false;
+ScrollTrigger.create({
+  trigger: '.hours-band', start: 'top 80%',
+  onEnter() {
+    if (counted) return; counted = true;
+    const el = document.getElementById('hoursNum');
+    gsap.to(el, { opacity: 1, duration: .5 });
+    const obj = { v: 0 };
+    gsap.to(obj, {
+      v: 200, duration: 2.8, ease: 'power2.out',
+      onUpdate() { el.textContent = Math.round(obj.v); }
+    });
+  }
+});
+
+/* ─── TONEWOODS ──────────────────────────────── */
+gsap.to('.wood-card', {
+  opacity: 1, y: 0, duration: .95, stagger: .15, ease: 'power3.out',
+  scrollTrigger: { trigger: '.woods-grid', start: 'top 76%' }
+});
+
+/* ─── WAVEFORM generate ──────────────────────── */
+const heights = [22,38,60,80,96,85,100,72,48,65,88,100,78,56,42,68,92,84,64,46,72,88,100,90,70,55,80,96,88,66,50,75,90,82,62,46,72,86,100,76,56,66,82,94,72,50,60,86,96,76,56,40,72,88,100,82,60,44,66,92];
+const wf = document.getElementById('waveform');
+heights.forEach((h, i) => {
+  const b = document.createElement('div');
+  b.className = 'wb';
+  b.style.height = (h * 1.3) + 'px';
+  b.style.setProperty('--d',  (.7 + Math.random() * .9) + 's');
+  b.style.setProperty('--dl', (i * .022) + 's');
+  wf.appendChild(b);
+});
+
+/* ─── GALLERY reveal ─────────────────────────── */
+gsap.to('.g-item', {
+  opacity: 1, duration: .85, stagger: { each: .1 }, ease: 'power2.out',
+  scrollTrigger: { trigger: '.gallery', start: 'top 78%' }
+});
+
+/* ─── CTA ────────────────────────────────────── */
+gsap.to('#ctaGhost', {
+  xPercent: 12, ease: 'none',
+  scrollTrigger: { trigger: '.cta-section', start: 'top bottom', end: 'bottom top', scrub: 1.5 }
+});
+gsap.from('.cta-title', {
+  y: 48, opacity: 0, duration: 1.1, ease: 'power3.out',
+  scrollTrigger: { trigger: '.cta-section', start: 'top 72%' }
+});
+gsap.from('.cta-sub', {
+  y: 32, opacity: 0, duration: .9, delay: .15, ease: 'power3.out',
+  scrollTrigger: { trigger: '.cta-section', start: 'top 72%' }
+});
+gsap.from('.cta-btns', {
+  y: 24, opacity: 0, duration: .8, delay: .3, ease: 'power3.out',
+  scrollTrigger: { trigger: '.cta-section', start: 'top 72%' }
+});
+</script>
+</body>
+</html>
